@@ -38,6 +38,12 @@ const userSchema = new mongoose.Schema({
     default: DEFAULT_INTERVIEWER_VOICE,
   },
 
+  appReview: new mongoose.Schema({
+    rating: { type: Number, required: true, enum: [1, 2, 3, 4, 5] },
+    comment: { type: String, required: true, trim: true, maxlength: 500 },
+    submittedAt: { type: Date, required: true },
+  }, { _id: false }),
+
   role: {
     type: String,
     enum: VALID_ROLES,

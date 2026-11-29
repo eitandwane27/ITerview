@@ -4,6 +4,7 @@ const { isSchoolEmail } = require('../middleware/schoolAuth');
 const User = require('../models/User');
 const PostTestSession = require('../models/PostTestSession');
 const ScoringStudyResult = require('../models/ScoringStudyResult');
+const getResearchParticipantId = require('../utils/researchParticipantId');
 
 const router = express.Router();
 const difficulty = 'easy';
@@ -16,11 +17,6 @@ function hash(values) {
   return createHash('sha256').update(JSON.stringify(values)).digest('hex');
 }
 
-function participantId(email) {
-  const digits = email.split('@')[0].replace(/\D/g, '');
-  return digits.length >= 4 ? digits.slice(-4) : null;
-}
-
 function sourceResponse(assessment, email, answer) {
   const { questionIndex, question, transcript } = answer;
   if (!Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex > 4 ||
@@ -29,7 +25,7 @@ function sourceResponse(assessment, email, answer) {
   return {
     id: hash([assessmentId, assessment.sessionId, questionIndex, question, transcript]),
     participantKey: hash([assessmentId]).slice(0, 16),
-    participantId: participantId(email),
+    participantId: getResearchParticipantId(email),
     assessmentId, questionIndex, question, transcript,
   };
 }

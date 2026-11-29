@@ -44,6 +44,47 @@ async function callRoute(path, { method = 'get', requestBody = {}, expectedStatu
   return body;
 }
 
+test('the authenticated user can save only their first app review', async t => {
+  const [User] = models;
+  const user = { firebaseUid: 'test-user' };
+  t.mock.method(User, 'updateOne', async (filter, update, options) => {
+    assert.deepEqual(filter, { firebaseUid: user.firebaseUid, appReview: null });
+    assert.deepEqual(options, { runValidators: true });
+    if (user.appReview) return { matchedCount: 0 };
+    user.appReview = update.$set.appReview;
+    return { matchedCount: 1 };
+  });
+  t.mock.method(User, 'exists', async filter => {
+    assert.deepEqual(filter, { firebaseUid: user.firebaseUid });
+    return { _id: 'test-id' };
+  });
+
+  await Promise.all([
+    callRoute('/app-review', { method: 'post', requestBody: { rating: 4, comment: '  Helpful practice.  ' }, expectedStatus: 201 }),
+    callRoute('/app-review', { method: 'post', requestBody: { rating: 1, comment: 'Attempted edit.' }, expectedStatus: 409 }),
+  ]);
+  const profile = await getRoute(t, '/:firebaseUid', { User: user });
+  assert.equal(profile.user.appReview.rating, 4);
+  assert.equal(profile.user.appReview.comment, 'Helpful practice.');
+  assert.ok(profile.user.appReview.submittedAt instanceof Date);
+});
+
+test('app reviews reject invalid ratings and comments before a database write', async t => {
+  const write = t.mock.method(models[0], 'updateOne', async () => { throw new Error('Unexpected review write'); });
+  for (const requestBody of [
+    { rating: 0, comment: 'Helpful practice.' },
+    { rating: 6, comment: 'Helpful practice.' },
+    { rating: 4.5, comment: 'Helpful practice.' },
+    { rating: '4', comment: 'Helpful practice.' },
+    { rating: 4, comment: null },
+    { rating: 4, comment: '  ' },
+    { rating: 4, comment: 'x'.repeat(501) },
+  ]) {
+    await callRoute('/app-review', { method: 'post', requestBody, expectedStatus: 400 });
+  }
+  assert.equal(write.mock.callCount(), 0);
+});
+
 test('each confidence survey keeps its first complete submission and calculates its own total', async t => {
   const [User] = models;
   const firebaseUid = 'test-user';

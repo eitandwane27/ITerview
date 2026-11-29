@@ -4,6 +4,7 @@ const User = require('../models/User');
 const PreTestSession = require('../models/PreTestSession');
 const PostTestSession = require('../models/PostTestSession');
 const { readConfidenceRating } = require('../utils/confidenceSurvey');
+const getResearchParticipantId = require('../utils/researchParticipantId');
 
 const router = express.Router();
 const studentFields = 'firebaseUid displayName email officialName unlockedDifficulty -_id';
@@ -50,11 +51,10 @@ router.get('/research-data', async (req, res) => {
     const preByUid = new Map(preTests.map((session) => [session.firebaseUid, session]));
     const postByUid = new Map(postTests.map((session) => [session.firebaseUid, session]));
     res.json({ participants: participants.map(({ firebaseUid, email, confidenceScore, confidenceScaleMax, postConfidenceScore, postConfidenceScaleMax }) => {
-      const digits = email.split('@')[0].replace(/\D/g, '');
       const pre = readConfidenceRating(confidenceScore, confidenceScaleMax);
       const post = readConfidenceRating(postConfidenceScore, postConfidenceScaleMax);
       return {
-        participantId: digits.length >= 4 ? digits.slice(-4) : null,
+        participantId: getResearchParticipantId(email),
         email,
         preTest: assessment(preByUid.get(firebaseUid), 'baseline_score_percentage'),
         postTest: assessment(postByUid.get(firebaseUid), 'final_score_percentage'),

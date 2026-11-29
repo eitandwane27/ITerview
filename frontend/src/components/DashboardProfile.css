@@ -125,6 +125,98 @@
 .db-profile-account dt { color: var(--db-ink-secondary); font-size: 14px; font-weight: 600; }
 .db-profile-account dd { margin: 8px 0 0; color: var(--db-ink-muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
 .db-profile-prep-note { margin: 0; color: var(--db-ink-muted); font-size: 13px; line-height: 1.6; }
+
+.db-profile-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--db-border);
+}
+.db-profile-review h3 { margin: 0; color: var(--db-ink); font-size: 16px; font-weight: 600; }
+.db-profile-review fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.db-profile-review legend { padding: 0; }
+.db-profile-review__stars { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.db-profile-review__star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--db-r-sm);
+  color: var(--db-ink-muted);
+}
+.db-profile-review__star input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.db-profile-review__star svg {
+  pointer-events: none;
+  fill: transparent;
+  transition: fill var(--db-fast) ease, color var(--db-fast) ease, scale var(--db-fast) var(--db-ease);
+}
+.db-profile-review__stars:not([data-previewing]) [data-filled] svg { color: var(--db-amber-text); fill: var(--db-amber); }
+.db-profile-review__star[data-preview] svg { color: var(--db-amber-text); fill: var(--db-amber-light); }
+.db-profile-review__star:has(input:focus-visible) { outline: 2px solid var(--db-blue); outline-offset: -2px; }
+.db-profile-review__star input:disabled { cursor: wait; }
+.db-profile-modal .db-profile-review textarea {
+  height: auto;
+  min-height: 80px;
+  resize: vertical;
+  transition: background-color var(--db-fast) ease, border-color var(--db-fast) ease, box-shadow var(--db-med) var(--db-ease);
+}
+.db-profile-modal .db-profile-review textarea:focus {
+  background-color: var(--db-card-bg);
+  border-color: var(--db-blue);
+  outline: 1px solid var(--db-blue);
+  outline-offset: -1px;
+  box-shadow: 0 1px 4px var(--db-blue-border);
+}
+.db-profile-review__length {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--db-ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.db-profile-review__meter {
+  width: 72px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--db-r-pill);
+  background-color: var(--db-border);
+}
+.db-profile-review__meter > span {
+  display: block;
+  height: 100%;
+  background-color: var(--db-blue);
+  transform: scaleX(var(--db-review-length));
+  transform-origin: left;
+}
+.db-profile-review button { align-self: flex-start; min-height: 44px; }
+.db-profile-review__notice { margin: 0; color: var(--db-ink-secondary); font-size: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-profile-review__star input:checked + svg { animation: db-review-star-pop var(--db-med) var(--db-ease); }
+  .db-profile-review__star input:active:not(:disabled) + svg { scale: 0.9; }
+  .db-profile-review__meter > span { transition: transform var(--db-med) var(--db-ease); }
+  .db-profile-review__notice { animation: db-review-notice-in 180ms var(--db-ease); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .db-profile-review__star input:hover:not(:active, :disabled) + svg { scale: 1.1; }
+}
+
+@keyframes db-review-star-pop {
+  0% { transform: scale(0.9); }
+  42% { transform: translateY(-3px) rotate(-9deg) scale(1.2); }
+  100% { transform: none; }
+}
+
+@keyframes db-review-notice-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
 .db-profile-modal .db-modal__footer { flex-shrink: 0; gap: 12px; padding-top: 16px; border-top: 1px solid var(--db-border); }
 .db-profile-modal .db-modal__footer > button {
   min-height: 44px;

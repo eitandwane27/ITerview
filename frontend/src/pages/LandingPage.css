@@ -425,7 +425,7 @@
 /* ── Hero Section (Atmospheric Visual Composition + Spacious Normal-Flow Content) ── */
 .lp-hero {
   position: relative;
-  padding: 64px 24px 84px;
+  padding: 64px 24px 28px;
   color: var(--ink);
   background-color: transparent;
   overflow-x: clip;
@@ -1711,6 +1711,102 @@
   }
 }
 
+/* ── Student feedback ────────────────────────────────────────────────────── */
+.lp-feedback {
+  padding-block: clamp(24px, 3.5vw, 44px) clamp(30px, 4vw, 48px);
+  padding-inline: clamp(16px, 5vw, 32px);
+  background: var(--canvas);
+}
+
+.lp-section-head.lp-feedback-header {
+  margin-bottom: clamp(14px, 2vw, 20px);
+}
+
+.lp-feedback-header .lp-section-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.625rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.lp-feedback-carousel {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.lp-feedback-carousel:has(.lp-feedback-list[data-review-count='1']) {
+  max-width: 39rem;
+}
+
+.lp-feedback-list {
+  --feedback-gap: 14px;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--feedback-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lp-feedback-list[data-autoplay] {
+  scroll-snap-type: none;
+}
+
+@media (min-width: 650px) {
+  .lp-feedback-list:not([data-review-count='1']) {
+    grid-auto-columns: calc((100% - var(--feedback-gap)) / 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp-feedback-list[data-review-count='3'] {
+    grid-auto-columns: calc((100% - 2 * var(--feedback-gap)) / 3);
+  }
+}
+
+.lp-feedback-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(16px, 2.6vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--blue-light);
+  scroll-snap-align: start;
+}
+
+.lp-feedback-list:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.lp-feedback-stars {
+  display: flex;
+  gap: 2px;
+  color: #b45309;
+}
+
+.lp-feedback-card blockquote {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1rem, 0.93rem + 0.35vw, 1.125rem);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lp-feedback-card figcaption {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Section Dividers & General Rhythm ───────────────────────────────────── */
 .lp-section-wrap {
   padding: 96px 24px;
@@ -2860,7 +2956,7 @@
   }
 
   .lp-hero {
-    padding: 36px 16px 56px;
+    padding: 36px 16px 24px;
   }
 
   .lp-hero-container {

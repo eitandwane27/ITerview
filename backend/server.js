@@ -49,6 +49,7 @@ app.get("/api/test", (req, res) => {
 // Import REST routes
 const userRoutes = require("./routes/userRoutes");
 app.use("/api/users", requireSchoolUser, userRoutes);
+app.use("/api/app-reviews", require("./routes/appReviewRoutes"));
 app.use("/api/admin", requireAdmin, require("./routes/adminRoutes"));
 
 const deepgramRoutes = require("./routes/deepgramRoutes");

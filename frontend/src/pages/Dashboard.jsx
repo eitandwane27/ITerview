@@ -41,6 +41,7 @@ import DashboardSignOutDialog from '../components/DashboardSignOutDialog';
 import DashboardCoach from '../components/DashboardCoach';
 import DashboardPracticeAgain from '../components/DashboardPracticeAgain';
 import InterviewerVoicePicker from '../components/InterviewerVoicePicker';
+import DashboardAppReview from '../components/DashboardAppReview';
 import { DEFAULT_INTERVIEWER_VOICE } from '../utils/interviewerVoices';
 import { useSchoolAuth } from '../auth/schoolAuth';
 import { useSignInTransition } from '../auth/signInTransition';
@@ -1035,6 +1036,7 @@ export default function Dashboard() {
   const selectedRoleAvailable = rolesReady && roles.some((role) => role.id === selectedRole);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState(null);
+  const [appReviewStatus, setAppReviewStatus] = useState(null);
   // Profile dialog keyboard story: move focus into the dialog on open and
   // restore it to the avatar trigger when it closes (the Tab trap + Escape
   // handling live on the dialog node itself so they always see fresh state).
@@ -1103,6 +1105,11 @@ export default function Dashboard() {
         if (data.user?.displayName) setFullName(data.user.displayName);
         setSelectedAvatar(getProfileAvatar(data.user?.avatar).id);
         setInterviewerVoice(data.user?.interviewerVoice || DEFAULT_INTERVIEWER_VOICE);
+        if (auth.currentUser?.uid === user.uid) {
+          setAppReviewStatus(current => current?.uid === user.uid && current.submitted
+            ? current
+            : { uid: user.uid, submitted: Boolean(data.user?.appReview) });
+        }
         if (data.hasCompletedDiagnostic !== undefined) {
           completedDiagnostic = Boolean(data.hasCompletedDiagnostic);
           setHasCompletedDiagnostic(completedDiagnostic);
@@ -2446,6 +2453,16 @@ export default function Dashboard() {
               <p className="db-profile-prep-note">
                 Your voice choice applies the next time you start or resume an interview.
               </p>
+              {appReviewStatus && appReviewStatus.uid === auth.currentUser?.uid && (
+                <DashboardAppReview
+                  key={appReviewStatus.uid}
+                  userUid={appReviewStatus.uid}
+                  submitted={appReviewStatus.submitted}
+                  onSubmitted={(uid) => setAppReviewStatus(current => current?.uid === uid
+                    ? { uid, submitted: true }
+                    : current)}
+                />
+              )}
 
               {/* Error message */}
               {profileError && (

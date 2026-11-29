@@ -14,6 +14,7 @@ const Set2Session = require('../models/Set2Session');
 const Set3Session = require('../models/Set3Session');
 const { VALID_ROLES } = require('../config/roleConfig');
 const { getResultsSummary, getActivePracticeSession } = require('../services/userProgressService');
+const appReviewEvents = require('../services/appReviewEvents');
 const { calculatePracticeScores } = require('../utils/practiceScoring');
 const { CONFIDENCE_ITEM_COUNT, CONFIDENCE_SCALE_MAX } = require('../utils/confidenceSurvey');
 
@@ -119,6 +120,37 @@ function saveConfidenceSurvey(answersField, scoreField, scaleField) {
 }
 
 router.post('/confidence-survey/pre', saveConfidenceSurvey('preConfidenceAnswers', 'confidenceScore', 'confidenceScaleMax'));
+
+router.post('/app-review', async (req, res) => {
+  const { rating, comment } = req.body;
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: 'Choose a rating from 1 to 5 stars.' });
+  }
+  const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
+  if (!trimmedComment || trimmedComment.length > 500) {
+    return res.status(400).json({ message: 'Write a review of 1 to 500 characters.' });
+  }
+
+  const firebaseUid = req.auth.uid;
+  try {
+    const result = await User.updateOne(
+      { firebaseUid, appReview: null },
+      { $set: { appReview: { rating, comment: trimmedComment, submittedAt: new Date() } } },
+      { runValidators: true },
+    );
+    if (result.matchedCount) {
+      appReviewEvents.emit('submitted');
+      return res.status(201).json({ message: 'Review submitted.' });
+    }
+    if (await User.exists({ firebaseUid })) {
+      return res.status(409).json({ message: 'Your review has already been submitted.' });
+    }
+    return res.status(404).json({ message: 'User not found.' });
+  } catch {
+    console.error('Error saving app review');
+    return res.status(500).json({ message: 'Could not submit your review. Please try again.' });
+  }
+});
 
 // GET /api/users/pretest-profile?uid=<firebaseUid>
 // Returns the user's pre-test weakness tag, baseline score, and role

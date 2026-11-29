@@ -5,8 +5,8 @@
 // Primitives inspired by: shadcn/ui · Rare UI · Beautiful UI
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useState, useEffect, useRef } from 'react';
-import { motion as Motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { motion as Motion, AnimatePresence, MotionConfig, useInView, useReducedMotion } from 'framer-motion';
 import AuthModal from '../components/AuthModal';
 import Reveal from '../components/motion/Reveal';
 import CountUp from '../components/motion/CountUp';
@@ -15,6 +15,7 @@ import LearningJourney from '../components/LearningJourney';
 import RecommendationChatbot from '../components/RecommendationChatbot';
 import LandingDemoShowcase from '../components/LandingDemoShowcase';
 import { EASE } from '../components/motion/motion';
+import { apiUrl } from '../utils/backendUrl';
 import logoSrc from '../assets/logo';
 import './LandingPage.css';
 import {
@@ -742,6 +743,223 @@ const NavLink = ({ href, active, children }) => (
   </a>
 );
 
+const FeedbackCarousel = ({ reviews }) => {
+  const reviewCount = reviews.length;
+  const visibleLimit = Math.min(reviewCount, 3);
+  const loop = reviewCount > 1;
+  const copyCount = loop ? visibleLimit : 0;
+  const firstReviewId = reviews[0].id;
+  const trackRef = useRef(null);
+  const layoutRef = useRef(null);
+  const activeReviewId = useRef(null);
+  const swipeTimer = useRef(null);
+  const [keyboardBrowsing, setKeyboardBrowsing] = useState(false);
+  const [touchBrowsing, setTouchBrowsing] = useState(false);
+  const inView = useInView(trackRef, { amount: 0.25 });
+  const reduceMotion = useReducedMotion();
+  const autoplay = loop && !keyboardBrowsing && !touchBrowsing && !reduceMotion;
+
+  useEffect(() => () => window.clearTimeout(swipeTimer.current), []);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const align = () => {
+      const first = track.children[copyCount];
+      const nextCycle = track.children[copyCount + reviewCount];
+      layoutRef.current = nextCycle && {
+        start: first.offsetLeft,
+        distance: nextCycle.offsetLeft - first.offsetLeft,
+      };
+      // Preserve a review someone is reading. At the start, show the newest review.
+      const active = activeReviewId.current && Array.from(track.children)
+        .find((card) => card.dataset.reviewId === activeReviewId.current);
+      track.scrollTo({ left: (active || first).offsetLeft, behavior: 'instant' });
+    };
+    align();
+
+    const resize = new ResizeObserver(align);
+    resize.observe(track);
+    return () => resize.disconnect();
+  }, [copyCount, firstReviewId, reviewCount]);
+
+  useEffect(() => {
+    if (!loop || autoplay) return;
+
+    const track = trackRef.current;
+    let settleTimer;
+    const settle = () => {
+      const { start, distance: cycle } = layoutRef.current;
+      if (!cycle) return;
+      const offset = track.scrollLeft - start;
+      // Move an edge copy back to its identical position in the main sequence.
+      const step = cycle / reviewCount;
+      const index = Math.round(offset / step);
+      const realIndex = ((index % reviewCount) + reviewCount) % reviewCount;
+      const card = track.children[copyCount + realIndex];
+      if (index !== realIndex) track.scrollTo({ left: card.offsetLeft, behavior: 'instant' });
+      activeReviewId.current = realIndex ? card.dataset.reviewId : null;
+    };
+    const scheduleSettle = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 120);
+    };
+    track.addEventListener('scroll', scheduleSettle, { passive: true });
+    return () => {
+      track.removeEventListener('scroll', scheduleSettle);
+      window.clearTimeout(settleTimer);
+    };
+  }, [autoplay, copyCount, loop, reviewCount]);
+
+  useEffect(() => {
+    if (!autoplay || !inView) return;
+
+    const track = trackRef.current;
+    let layout;
+    let position;
+    let previousTime;
+    let frame;
+    const slide = (time) => {
+      if (layout !== layoutRef.current) {
+        layout = layoutRef.current;
+        position = track.scrollLeft;
+        previousTime = time;
+      }
+      if (layout?.distance && !document.hidden) {
+        // Keep the fractional position even when the browser rounds scrollLeft.
+        position += Math.min(time - previousTime, 50) * 0.036;
+        if (position >= layout.start + layout.distance) position -= layout.distance;
+        track.scrollLeft = position;
+        const index = Math.floor((position - layout.start) / (layout.distance / reviewCount));
+        activeReviewId.current = index > 0 ? track.children[copyCount + index]?.dataset.reviewId : null;
+      }
+      previousTime = time;
+      frame = window.requestAnimationFrame(slide);
+    };
+    frame = window.requestAnimationFrame(slide);
+    return () => window.cancelAnimationFrame(frame);
+  }, [autoplay, copyCount, inView, reviewCount]);
+
+  const renderCard = ({ id, rating, comment, participantId }, copy) => (
+    <figure
+      key={copy ? `${copy}-${id}` : id}
+      className="lp-feedback-card"
+      aria-hidden={copy ? true : undefined}
+      data-review-id={copy ? undefined : id}
+    >
+      <div className="lp-feedback-stars" role="img" aria-label={`${rating} out of ${TICK_COUNT} stars`}>
+        {Array.from({ length: TICK_COUNT }, (_, star) => (
+          <Star
+            key={star}
+            size={17}
+            strokeWidth={1.5}
+            fill={star < rating ? 'var(--amber)' : 'none'}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+      <blockquote>“{comment}”</blockquote>
+      <figcaption>{participantId ? `${participantId} Student` : 'ITerview student'}</figcaption>
+    </figure>
+  );
+
+  return (
+    <Reveal
+      className="lp-feedback-carousel"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="Student reviews"
+      y={20}
+      duration={0.62}
+      delay={0.08}
+    >
+      <div
+        className="lp-feedback-list"
+        id="lp-feedback-list"
+        role="group"
+        aria-label="Review cards"
+        data-autoplay={autoplay || undefined}
+        data-review-count={visibleLimit}
+        ref={trackRef}
+        tabIndex={loop ? 0 : undefined}
+        onFocus={(event) => setKeyboardBrowsing(event.currentTarget.matches(':focus-visible'))}
+        onBlur={() => setKeyboardBrowsing(false)}
+        onPointerDown={(event) => {
+          if (reduceMotion || !loop || event.pointerType === 'mouse') return;
+          window.clearTimeout(swipeTimer.current);
+          setTouchBrowsing(true);
+          swipeTimer.current = window.setTimeout(() => setTouchBrowsing(false), 3500);
+        }}
+        onKeyDown={(event) => {
+          if (!loop || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+          event.preventDefault();
+          setKeyboardBrowsing(true);
+          const track = event.currentTarget;
+          const [first, second] = track.children;
+          const step = second.offsetLeft - first.offsetLeft;
+          track.scrollBy({
+            left: event.key === 'ArrowLeft' ? -step : step,
+            behavior: reduceMotion ? 'instant' : 'smooth',
+          });
+        }}
+      >
+        {reviews.slice(reviewCount - copyCount).map((review) => renderCard(review, 'before'))}
+        {reviews.map((review) => renderCard(review))}
+        {reviews.slice(0, copyCount).map((review) => renderCard(review, 'after'))}
+      </div>
+    </Reveal>
+  );
+};
+
+const StudentFeedback = () => {
+  const [reviews, setReviews] = useState([]);
+
+  useEffect(() => {
+    let request;
+    const loadReviews = async () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const response = await fetch(apiUrl('/api/app-reviews'), { signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!controller.signal.aborted && Array.isArray(data.reviews)) setReviews(data.reviews);
+      } catch {
+        // Keep the reviews we already have if the connection drops.
+      }
+    };
+    const refreshWhenVisible = () => {
+      if (!document.hidden) void loadReviews();
+    };
+
+    const events = typeof EventSource === 'function' ? new EventSource(apiUrl('/api/app-reviews/events')) : null;
+    events?.addEventListener('open', loadReviews);
+    events?.addEventListener('reviews-changed', loadReviews);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    // Also catch updates if a proxy blocks the stream or another server accepted the review.
+    const refreshInterval = window.setInterval(refreshWhenVisible, 30_000);
+    void loadReviews();
+
+    return () => {
+      events?.close();
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.clearInterval(refreshInterval);
+      request?.abort();
+    };
+  }, []);
+
+  if (!reviews.length) return null;
+
+  return (
+    <section className="lp-feedback" aria-labelledby="lp-feedback-title">
+      <Reveal as="header" className="lp-section-head lp-feedback-header" y={12} duration={0.5}>
+        <h2 className="lp-section-title" id="lp-feedback-title">Feedback from the students</h2>
+      </Reveal>
+      <FeedbackCarousel reviews={reviews} />
+    </section>
+  );
+};
+
 /* ── Main Landing Page Component ── */
 const LandingPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -992,6 +1210,8 @@ const LandingPage = () => {
             <LandingDemoShowcase onOpenAuth={openRegisterModal} />
           </div>
         </section>
+
+        <StudentFeedback />
 
         {/* ── Section 1: The 3C Rubric (Scoring Bench — one answer, three lenses) ── */}
         <section
