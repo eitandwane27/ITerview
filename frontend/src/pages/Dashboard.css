@@ -1372,7 +1372,7 @@
 .db-next-practice__title {
   font-family: var(--db-font-display);
   font-size: 18px;
-  font-weight: 650;
+  font-weight: var(--db-weight-heading);
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--db-ink);
@@ -1743,6 +1743,11 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    BASELINE CARD & 3C EVALUATION GRID
    ═══════════════════════════════════════════════════════════════════════════ */
+.db-progress-deck {
+  display: grid;
+  gap: var(--db-space-md);
+}
+
 .db-baseline-card {
   background: var(--db-card-bg);
   border: 1.5px solid var(--db-border);
@@ -1860,7 +1865,7 @@
 .db-3c-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: var(--db-space-md);
 }
 
 .db-3c-grid__foot {
@@ -1969,7 +1974,7 @@
 .db-stats-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: var(--db-space-md);
 }
 
 .db-stat-card {
