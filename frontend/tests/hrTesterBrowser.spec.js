@@ -136,7 +136,7 @@ test('HR Tester opens from Admin and uses the shared Admin header', async ({ pag
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
 
-test('H₀₄ opens in a new tab and keeps the rating workflow usable across questions', async ({ page: adminPage, context }, testInfo) => {
+test('HR ratings opens in a new tab and keeps the rating workflow usable across questions', async ({ page: adminPage, context }, testInfo) => {
   const responses = [0, 1, 2].map((questionIndex) => ({
     id: `response-${questionIndex}`, assessmentId: 'assessment', participantKey: 'participant', participantId: '0679',
     questionIndex, trialsSaved: 3, rated: false,
@@ -188,7 +188,7 @@ test('H₀₄ opens in a new tab and keeps the rating workflow usable across que
   });
 
   await adminPage.goto(`${baseURL}/admin`);
-  const launch = adminPage.getByRole('link', { name: 'Open H₀₄ HR ratings (opens in a new tab)' });
+  const launch = adminPage.getByRole('link', { name: 'Open HR ratings (opens in a new tab)' });
   await expect(adminPage.getByRole('navigation', { name: 'Admin pages' }).getByText('HR ratings')).toHaveCount(0);
   await adminPage.screenshot({ path: testInfo.outputPath('admin-hr-ratings-launch.png'), animations: 'disabled' });
   const newTab = context.waitForEvent('page');
@@ -197,7 +197,7 @@ test('H₀₄ opens in a new tab and keeps the rating workflow usable across que
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(adminPage).toHaveURL(`${baseURL}/admin`);
   await expect(page).toHaveURL(`${baseURL}/admin/hr-ratings`);
-  await expect(page).toHaveTitle('H₀₄ · HR ratings | ITerview');
+  await expect(page).toHaveTitle('HR ratings | ITerview');
   await expect(page.getByRole('navigation', { name: 'Admin pages' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back to Admin' })).toHaveAttribute('href', '/admin');
   await expect(page.getByRole('status').filter({ hasText: 'responses rated' })).toHaveText('0 of 3 responses rated overall');
@@ -427,7 +427,7 @@ test('H₀₄ opens in a new tab and keeps the rating workflow usable across que
   await expect(page.getByRole('button', { name: 'Export scores CSV' })).toBeEnabled();
 });
 
-test('H₀₄ marks a participant completed only after all five responses are rated', async ({ page }, testInfo) => {
+test('HR ratings marks a participant completed only after all five responses are rated', async ({ page }, testInfo) => {
   const scores = { clarity_score: 4, correctness_score: 4, completeness_score: 4 };
   const responses = [5, 4].flatMap((count, index) => Array.from({ length: count }, (_, questionIndex) => ({
     id: `${index}-${questionIndex}`, assessmentId: `assessment-${index}`, participantKey: `participant-${index}`,

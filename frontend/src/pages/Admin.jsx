@@ -16,7 +16,7 @@ export const HR_RATINGS_PATH = '/admin/hr-ratings';
 const adminPages = [
   { id: '', title: 'Students', description: 'Find student accounts, view unlocked tiers, and manage official names.', Content: AdminStudents },
   { id: 'research-data', title: 'Research Data', Content: AdminResearchData },
-  { id: 'scoring-study', title: 'Scoring Study', description: 'Run H₀₃ AI trials on post-test responses and compare saved scores.', Content: AdminScoringStudy },
+  { id: 'scoring-study', title: 'Scoring Study', description: 'Run AI scoring trials on post-test responses and compare saved scores.', Content: AdminScoringStudy },
   { id: 'hr-tester', title: 'HR Tester', description: 'Generate and copy interview questions for HR review.', Content: HrTester },
 ];
 
@@ -27,7 +27,7 @@ export default function Admin({ hrRatings = false }) {
   const [params] = useSearchParams();
   const activePage = adminPages.find(({ id }) => id === params.get('tab')) ?? adminPages[0];
   const { id, title, description, Content } = hrRatings ? {
-    title: 'H₀₄ · HR ratings',
+    title: 'HR ratings',
     description: 'Review post-test answers with the 3C rubric.',
     Content: AdminHrRatings,
   } : activePage;
@@ -38,7 +38,7 @@ export default function Admin({ hrRatings = false }) {
   useEffect(() => {
     if (!hrRatings) return;
     const previousTitle = document.title;
-    document.title = 'H₀₄ · HR ratings | ITerview';
+    document.title = 'HR ratings | ITerview';
     return () => { document.title = previousTitle; };
   }, [hrRatings]);
 
@@ -81,8 +81,8 @@ export default function Admin({ hrRatings = false }) {
               ))}
             </nav>
             <Link to={HR_RATINGS_PATH} target="_blank" rel="noopener noreferrer"
-              className="rs-btn-primary admin-ratings-link" aria-label="Open H₀₄ HR ratings (opens in a new tab)">
-              Open H₀₄ HR ratings <ExternalLink size={16} aria-hidden="true" />
+              className="rs-btn-primary admin-ratings-link" aria-label="Open HR ratings (opens in a new tab)">
+              Open HR ratings <ExternalLink size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
