@@ -41,7 +41,6 @@ import {
   LogOut,
   Clock,
   Flag,
-  Sun,
   CircleHelp,
   Shield,
   Activity,
@@ -1491,10 +1490,6 @@ function MainSetsSession() {
               </div>
 
               <div className="ix-topbar-actions">
-                <button type="button" className="ix-topbar-icon-btn" title="Toggle theme" aria-label="Toggle theme">
-                  <Sun size={16} aria-hidden="true" />
-                </button>
-
                 <Popover.Root open={showSessionGuide} onOpenChange={setShowSessionGuide}>
                   <Popover.Trigger asChild>
                     <button type="button" className="ix-topbar-guide-btn" aria-label="Session guide" title="Session guide">
