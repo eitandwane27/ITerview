@@ -191,12 +191,6 @@ function percentageToScoreOutOfFive(value) {
   return Math.round((value / 20) * 10) / 10;
 }
 
-function legacyScoreToScoreOutOfFive(value) {
-  if (!isValidScore(value) || value < 0 || value > 10) return null;
-  const score = value <= SCORE_MAX ? value : value / 2;
-  return Math.round(score * 10) / 10;
-}
-
 function formatScoreValue(value) {
   return isScoreOutOfFive(value) ? value.toFixed(1) : null;
 }
@@ -204,16 +198,6 @@ function formatScoreValue(value) {
 function formatScoreOutOfFive(value) {
   const formatted = formatScoreValue(value);
   return formatted ? `${formatted} / 5.0` : '--';
-}
-
-function getAttemptScoreOutOfFive(attempt) {
-  const percentageScore = percentageToScoreOutOfFive(attempt?.overallScorePercentage);
-  if (percentageScore !== null) return percentageScore;
-
-  const scoreOutOfFive = legacyScoreToScoreOutOfFive(attempt?.threeCBreakdown?.averageOutOf5);
-  if (scoreOutOfFive !== null) return scoreOutOfFive;
-
-  return legacyScoreToScoreOutOfFive(attempt?.threeCBreakdown?.averageOutOf10);
 }
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -539,7 +523,6 @@ function describeHistoryAttempt(attempt, roles) {
     role: formatRoleLabel(attempt.role, roles),
     difficulty: attempt.difficulty || 'Easy',
     focus: `${attempt.focusArea || 'Auto'} focus`,
-    overall: formatScoreOutOfFive(getAttemptScoreOutOfFive(attempt)),
     metrics: attempt.threeCBreakdown ? Object.fromEntries(
       ['clarity', 'correctness', 'completeness'].map(key => [key, formatScoreOutOfFive(attempt.threeCBreakdown[key])])
     ) : null,
@@ -571,28 +554,22 @@ const AttemptCard = memo(function AttemptCard({ attempt, roles }) {
           </span>
         </div>
       </div>
-      <div className="db-attempt-card__right">
-        {attempt.threeCBreakdown && (
-          <dl className="db-3c-mini" aria-label="3C score breakdown">
-            <div className="db-3c-mini__metric">
-              <dt>Clarity</dt>
-              <dd>{display.metrics.clarity}</dd>
-            </div>
-            <div className="db-3c-mini__metric">
-              <dt>Correctness</dt>
-              <dd>{display.metrics.correctness}</dd>
-            </div>
-            <div className="db-3c-mini__metric">
-              <dt>Completeness</dt>
-              <dd>{display.metrics.completeness}</dd>
-            </div>
-          </dl>
-        )}
-        <div className="db-attempt-card__overall">
-          <span className="db-attempt-card__score-label">Overall</span>
-          <strong className="db-attempt-score">{display.overall}</strong>
-        </div>
-      </div>
+      {display.metrics && (
+        <dl className="db-3c-mini" aria-label="3C score breakdown">
+          <div className="db-3c-mini__metric">
+            <dt>Clarity</dt>
+            <dd>{display.metrics.clarity}</dd>
+          </div>
+          <div className="db-3c-mini__metric">
+            <dt>Correctness</dt>
+            <dd>{display.metrics.correctness}</dd>
+          </div>
+          <div className="db-3c-mini__metric">
+            <dt>Completeness</dt>
+            <dd>{display.metrics.completeness}</dd>
+          </div>
+        </dl>
+      )}
     </article>
   );
 });
@@ -640,7 +617,7 @@ const HistoryPanel = memo(function HistoryPanel({
               Practice history
             </h2>
             <p className="db-setup-card__sub">
-              Review the overall and 3C scores from each completed session.
+              Review the 3C scores from each completed session.
             </p>
           </div>
         </div>

@@ -193,7 +193,7 @@ function normalizePageContext(input) {
     item = item && typeof item === 'object' ? item : {};
     return {
       label: text(item.label), role: text(item.role), difficulty: text(item.difficulty), focus: text(item.focus),
-      completedAtLabel: text(item.completedAtLabel), overall: score(item.overall),
+      completedAtLabel: text(item.completedAtLabel),
       metrics: item.metrics && typeof item.metrics === 'object' ? {
         clarity: score(item.metrics.clarity), correctness: score(item.metrics.correctness), completeness: score(item.metrics.completeness),
       } : null,

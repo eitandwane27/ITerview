@@ -24,7 +24,7 @@ function history(overrides = {}) {
 
 test('current page descriptions preserve displayed score labels without leaking extra student fields', () => {
   const result = normalizePageContext(history());
-  assert.equal(result.sessions[0].overall, '3.8 / 5.0');
+  assert.equal(Object.hasOwn(result.sessions[0], 'overall'), false);
   assert.equal(result.sessions[0].metrics.correctness, '--');
   assert.equal(result.scoreScale, 'out_of_five');
   assert.equal(result.hiddenSessions, 1);
@@ -61,7 +61,7 @@ test('Nikki checks the current view before interpreting on-screen references wit
   assert.deepEqual(tool.parameters, { type: 'object', properties: {}, additionalProperties: false });
   assert.match(think.prompt, /Before answering questions about what is on screen/);
   assert.match(think.prompt, /If "this session" could mean several displayed cards/);
-  assert.match(think.prompt, /History card scores are out of five/);
+  assert.match(think.prompt, /History cards show Clarity, Correctness, and Completeness scores out of five/);
   assert.match(think.prompt, /not visual access to the screen/);
 });
 

@@ -443,13 +443,14 @@ test('Nikki reads the same History cards and follows expansion, tab changes and 
   expect(first.hiddenSessions).toBe(3);
   expect(first.olderSessionsExpanded).toBe(false);
   const cards = page.locator('.db-attempt-card:visible');
+  await expect(page.getByRole('tabpanel').getByText('Overall', { exact: true })).toHaveCount(0);
   expect(first.sessions).toHaveLength(await cards.count());
   for (const [index, session] of first.sessions.entries()) {
     const card = cards.nth(index);
     expect(session.label).toBe(await card.locator('.db-attempt-badge').innerText());
     expect(session.role).toBe(await card.locator('h3').innerText());
     expect(session.completedAtLabel).toBe(await card.locator('time').innerText());
-    expect(session.overall).toBe(await card.locator('.db-attempt-score').innerText());
+    expect(session).not.toHaveProperty('overall');
     expect(Object.values(session.metrics)).toEqual(await card.locator('dd').allInnerTexts());
   }
   const navigation = preview.voiceAudit.commands.filter(command => command.type === 'FunctionCallResponse' && command.name === 'open_practice_history').at(-1);
