@@ -20,6 +20,7 @@ import {
   ADMIN_AUTH_EMAIL,
   isSchoolEmail,
   REQUIRE_SCHOOL_EMAIL_VERIFICATION,
+  SCHOOL_EMAIL_DOMAIN,
   schoolAccessStatus,
 } from '../utils/schoolAccess';
 import { sendSchoolVerification } from '../utils/emailVerification';
@@ -236,7 +237,8 @@ export default function AuthModal({
     setError('');
     setTermsError('');
 
-    const identifier = email.trim().toLowerCase();
+    const enteredEmail = email.trim();
+    const identifier = enteredEmail.toLowerCase();
     const isAdminLogin = mode === 'login' && identifier === 'admin';
     const trimmedEmail = isAdminLogin ? ADMIN_AUTH_EMAIL : identifier;
 
@@ -252,6 +254,10 @@ export default function AuthModal({
 
     if (!isAdminLogin && !isSchoolEmail(trimmedEmail)) {
       setError('Please use your @spcba.edu.ph school email.');
+      return;
+    }
+    if (mode !== 'forgot' && !isAdminLogin && !enteredEmail.endsWith(`@${SCHOOL_EMAIL_DOMAIN}`)) {
+      setError(`Use the lowercase email domain @${SCHOOL_EMAIL_DOMAIN}.`);
       return;
     }
 

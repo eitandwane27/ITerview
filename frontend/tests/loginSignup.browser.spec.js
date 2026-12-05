@@ -185,7 +185,7 @@ async function open(page, mode = 'login', options = {}) {
     return route.continue();
   });
   await page.goto(`${baseURL}/${mode}`);
-  await expect(page.getByLabel('School email address')).toBeVisible();
+  await expect(page.getByLabel('School email address')).toBeFocused();
   return state;
 }
 
@@ -415,6 +415,16 @@ test('a student signed in to Firebase cannot open the admin route', async ({ pag
 });
 
 for (const mode of ['login', 'register']) {
+  test(`${mode}: requires the school email domain to be lowercase`, async ({ page }) => {
+    const state = await open(page, mode);
+    for (const email of ['student@SPCBA.EDU.PH', 'student@spcba.Edu.ph']) {
+      await fill(page, mode, { email });
+      await submit(page, mode);
+      await expect(page.getByRole('alert')).toHaveText('Use the lowercase email domain @spcba.edu.ph.');
+    }
+    expect(attempts(state)).toHaveLength(0);
+  });
+
   test(`${mode}: invalid input never reaches Firebase`, async ({ page }) => {
     const state = await open(page, mode);
     for (const email of [
@@ -454,7 +464,7 @@ for (const mode of ['login', 'register']) {
 
   test(`${mode}: normalize email and preserve password characters exactly`, async ({ page }) => {
     const state = await open(page, mode);
-    await fill(page, mode, { email: ' Student@SPCBA.EDU.PH ', password: '  Password123!  ' });
+    await fill(page, mode, { email: ' Student@spcba.edu.ph ', password: '  Password123!  ' });
     await submit(page, mode);
     await expect(page).toHaveURL(/\/verify-email$/);
     expect(attempts(state)[0].body).toMatchObject({
